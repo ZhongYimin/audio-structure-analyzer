@@ -9,7 +9,7 @@
 2. 在 :data:`REGISTRY` 里登记（一行）。
 
 然后通过 :func:`run_postprocess` 或 :func:`run_all` 统一调用，
-播放器无需感知具体方案实现。
+消费端无需感知具体方案实现。
 
 用法：
     from audio_structure_analyzer.postprocess import run_postprocess, run_all

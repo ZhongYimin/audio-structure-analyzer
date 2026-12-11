@@ -20,7 +20,7 @@ AnalysisResult（封装）
   └─ segments（Harmonix 10 类标签）
         │
         ├─ save() → JSON（供复用）
-        └─ player_allin1.py → 可视化播放器
+        └─ pipeline.preprocess() → 合并后处理 → 单份 JSON（供 UE 插件等消费端读取）
 ```
 
 ## 封装层

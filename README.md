@@ -6,13 +6,12 @@
 
 一个基于深度学习预训练模型、可扩展的**音乐结构分析**库：
 从任意音频中提取**节拍、强拍、段落结构（主歌/副歌…）**，并叠加
-可插拔的**流派识别、pre-chorus 检测、EDM 结构识别**等后处理能力，
-内置波形可视化播放器。
+可插拔的**流派识别、pre-chorus 检测、EDM 结构识别**等后处理能力。
 
 _A deep-learning–based, extensible library for **music structure analysis**:
 extract **beats, downbeats, and section labels (verse/chorus/…)** from any audio,
 plus pluggable **genre classification, pre-chorus detection, and EDM structure**
-post-processing, with a built-in waveform player._
+post-processing._
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-green.svg)](https://www.python.org/)
@@ -38,13 +37,13 @@ buildup / breakdown?*
 harmonix-all 模型）薄封装成稳定、易用的 Python API，并在这之上构建了一层
 **可插拔的判据（Criterion）+ 后处理（PostProcessor）架构**，用来补全预训练
 模型无法直接给出的细粒度语义（如 pre-chorus、EDM drop），以及一个
-**离线预处理 → 播放器秒开**的两阶段流水线。
+**离线预处理 → 消费端秒开**的两阶段流水线。
 
 *Technically, it wraps a state-of-the-art pretrained model (**all-in-one**,
 KAIST's harmonix-all) into a stable, ergonomic Python API, and builds a
 **pluggable Criterion + PostProcessor architecture** on top to recover the
 fine-grained semantics the pretrained model can't emit directly (pre-chorus,
-EDM drop), plus a **two-stage offline-preprocess → instant-load player** pipeline.*
+EDM drop), plus a **two-stage offline-preprocess → instant-load consumer** pipeline.*
 
 ## 核心能力 / Features
 
@@ -54,13 +53,14 @@ EDM drop), plus a **two-stage offline-preprocess → instant-load player** pipel
   - **Pre-chorus 前副歌检测**：融合结构位置、能量匹配、和声走向、配器（贝斯/开镲）多判据交叉验证
   - **流派识别**：MAEST 细粒度模型（`mtg-upf/discogs-maest-10s-dw-75e`），400 类 Discogs 风格多标签分类
   - **EDM 结构识别**：EDMFormer（`edm98`）输出 `intro / buildup / drop / breakdown / outro / silence`
-- 🎚️ **可视化播放器**：波形 + 段落色块 + 强拍/拍标记 + 实时游标，同步显示段落切换与拍点日志（终端版 + GUI 版）
-- ⚡ **离线预处理**：分析结果并入单份 JSON，播放器纯加载、秒开，无需现场重计算
+- 🎚️ **消费端无关**：只产出标准化 JSON，不绑定任何 UI；当前下游为 **UE 5.6 插件**
+- ⚡ **离线预处理**：分析结果并入单份 JSON，消费端纯加载、秒开，运行时零推理
 
 ## 安装 / Installation
 
 ```bash
-pip install numpy librosa soundfile sounddevice matplotlib
+# matplotlib 不是本项目的 UI 依赖，而是 allin1_infer 在 import 期就需要它，故必须装
+pip install numpy librosa soundfile matplotlib
 
 # all-in-one 推理后端（本项目唯一结构分析后端）
 pip install git+https://github.com/CPJKU/all-in-one
@@ -109,22 +109,24 @@ from audio_structure_analyzer import preprocess, load_bundle
 # 一次跑完：结构分析 + 全部后处理，合并写入同一份 JSON
 result = preprocess("song.wav", device="cpu")
 
-# 播放器侧：纯读取、秒开
+# 消费端：纯读取、秒开
 bundle = load_bundle("song.wav")
 print(bundle.postprocess.keys())   # {'prechorus', 'style', ...}
 ```
 
-### 播放器 / Player
+### 批量预处理 / Batch preprocessing
 
 ```bash
-python examples/player_allin1.py path/to/song.wav --json examples/sample_results/pop_structure.json
-```
+# 目录递归扫描 wav/mp3/flac，逐首产出 <音频同名>.json
+python examples/batch_preprocess.py path/to/songs --device cuda
 
-交互：`空格` 播放/暂停，`←→` 快退/快进 5s，`↑↓` 变速，`q` 退出。
+# 已有结果默认跳过，--force 强制重算
+python examples/batch_preprocess.py path/to/songs --force
+```
 
 ## 参考结果 / Sample results
 
-仓库内置两份**脱敏示例结果**（不含音频、只含结构数据），可用作快速体验：
+仓库内置两份**脱敏示例结果**（不含音频、只含结构数据），可用作 JSON 结构参考：
 
 | 文件 | 类型 | BPM | 说明 |
 |---|---|---|---|
@@ -147,9 +149,8 @@ audio_structure_analyzer/     # 核心库
   genre.py                    #   MAEST 流派识别
   edm.py                      #   EDMFormer EDM 结构识别
 examples/
-  player_allin1.py            # 终端可视化播放器
-  player_gui.py               # GUI 播放器（波形+段落+游标）
-  sample_results/             # 脱敏示例结果
+  batch_preprocess.py         # 批量预处理 CLI（目录 → 逐首 JSON）
+  sample_results/             # 脱敏示例结果（JSON 结构参考）
 docs/                         # 架构设计 / EDM 方案 / 微调方案
 ```
 
@@ -169,7 +170,7 @@ AnalysisResult                  # 统一封装
         └── pipeline.preprocess # 合并 → 单份 JSON 落盘
                   │
                   ▼
-        player_allin1 / player_gui   # 播放器：纯加载、秒开
+        下游消费端            # 纯加载、秒开（当前：UE 5.6 插件）
 ```
 
 ## 未来要做什么 / Roadmap
@@ -180,7 +181,7 @@ AnalysisResult                  # 统一封装
 - [ ] **导出标准格式**：输出 Audacity Label Track（`.txt`）、Reaper cue、MIDI tempo map 等 DAW 兼容格式
 - [ ] **测试与 CI**：补齐单元测试、GitHub Actions 自动跑 lint + test
 - [ ] **发布到 PyPI**：稳定 API 后发布 `pip install audio-structure-analyzer`
-- [ ] **Web 播放器**：将 GUI 播放器移植为浏览器版，支持在线试听与结构可视化
+- [x] **UE 5.6 插件对接**：本仓库退化为纯推理后端，播放/可视化由 UE 插件承担
 
 ## 许可证 / License
 

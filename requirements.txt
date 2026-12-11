@@ -1,8 +1,12 @@
-# 运行时依赖（all-in-one 封装 + 可视化播放器）
+# 运行时依赖（all-in-one 封装 + 后处理）
 numpy>=1.24
 librosa>=0.10
 soundfile>=0.12
-sounddevice>=0.4
+
+# 注意：matplotlib 不是本项目的 UI 依赖（项目已无任何前端），
+# 而是 allin1_infer 的硬性传递依赖——它在 `analyze.py` 顶部就
+# `from .visualize import visualize`，而 visualize.py 直接 `import matplotlib.pyplot`。
+# 缺了它连 `import allin1_infer` 都会失败，因此必须保留。
 matplotlib>=3.7
 
 # 流派识别：MAEST 细粒度音乐风格分类模型（mtg-upf/discogs-maest-10s-dw-75e）

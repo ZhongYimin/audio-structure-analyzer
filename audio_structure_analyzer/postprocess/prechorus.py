@@ -89,7 +89,7 @@ class PreChorusProcessor(PostProcessor):
 
         def _add(cand: PostProcessCandidate):
             i = cand.segment_index
-            # 记录这条判据的独立贡献（供播放器按判据分别配色 / 标注）
+            # 记录这条判据的独立贡献（供消费端按判据分别配色 / 标注）
             contrib = {
                 "source": cand.source,
                 "confidence": cand.confidence,

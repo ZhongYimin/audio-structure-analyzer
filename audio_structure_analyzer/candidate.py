@@ -47,7 +47,7 @@ class PostProcessCandidate:
 
     这是融合后保留「多判据交叉验证」证据的关键：一个候选可能同时被
     position（结构）与 harmonic_shift（和声）命中，``sources`` 把每条判据
-    的贡献原样保留，播放器据此按判据分别配色 / 标注，而不是被单一
+    的贡献原样保留，消费端据此按判据分别配色 / 标注，而不是被单一
     ``source`` 字段吞掉。
     """
 
@@ -82,7 +82,7 @@ class PostProcessResult:
     """方案自定义的元信息。"""
 
     def by_segment(self) -> Dict[int, PostProcessCandidate]:
-        """按段落下标索引候选，便于播放器按段查找。"""
+        """按段落下标索引候选，便于消费端按段查找。"""
         return {c.segment_index: c for c in self.candidates}
 
     def to_dict(self) -> Dict[str, Any]:

@@ -56,7 +56,7 @@ class AnalysisResult:
     """一首歌的 all-in-one 分析结果。
 
     除结构分析本身外，还可携带后处理结果（``postprocess`` 字段），
-    使「结构 + 后处理」合并进同一份 JSON，播放器只读这一份即可渲染。
+    使「结构 + 后处理」合并进同一份 JSON，消费端只读这一份即可渲染。
     """
 
     path: str
